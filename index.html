@@ -26,6 +26,12 @@
   select{flex:1;font-size:21px;padding:12px 6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);
     appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center}
   select:first-child{flex:1.5}
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+  .seg button{flex:1;border:0;background:#fff;color:var(--ink);font-size:20px;padding:11px 0}
+  .seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+  .leap{display:flex;align-items:center;gap:8px;font-size:18px;margin-top:10px}
+  .leap input{width:24px;height:24px}
+  .conv{font-size:16px;color:var(--sub);text-align:center;margin:-4px 0 14px}
   .hint{font-size:15px;color:var(--sub);margin:10px 0 0}
   .err{color:#b3261e;font-size:16px;margin-top:8px;min-height:1px}
   button{font:inherit;cursor:pointer}
@@ -58,18 +64,24 @@
     <p class="eyebrow">2027 정미년 · 붉은 양의 해</p>
     <h1>나의 삼재<br>알아보기</h1>
     <label class="t" for="y">태어난 날</label>
+    <div class="seg" role="group" aria-label="양력 음력 선택">
+      <button type="button" id="solarBtn" class="on" aria-pressed="true">양력</button>
+      <button type="button" id="lunarBtn" aria-pressed="false">음력</button>
+    </div>
     <div class="row">
       <select id="y" aria-label="태어난 해"></select>
       <select id="m" aria-label="태어난 달"></select>
       <select id="d" aria-label="태어난 날"></select>
     </div>
-    <p class="hint">양력 생일로 넣어 주세요. 띠는 입춘(2월 4일 무렵)을 기준으로 봅니다.</p>
+    <label class="leap" id="leapRow" hidden><input type="checkbox" id="leap"> 윤달생입니다</label>
+    <p class="hint">음력 생일은 양력으로 바꿔서 봅니다. 띠는 입춘(2월 4일 무렵)을 기준으로 정합니다.</p>
     <div class="err" id="err" role="alert"></div>
     <button class="btn" id="go">확인하기</button>
   </section>
 
   <section class="card" id="result" aria-live="polite">
     <p class="who" id="who"></p>
+    <p class="conv" id="conv" hidden></p>
     <div class="badge" id="badge"></div>
     <p class="badge-sub" id="badgeSub"></p>
 
@@ -100,6 +112,27 @@
 
 <script>
 (function(){
+  var CAL = {"L":{"1929":[210,0,"010010010111"],"1930":[130,6,"0110010010110"],"1931":[217,0,"111001001010"],"1932":[206,0,"111010100101"],"1933":[126,5,"0110110101001"],"1934":[214,0,"010110110101"],"1935":[204,0,"001010110110"],"1936":[124,3,"1001010101110"],"1937":[211,0,"100100101110"],"1938":[131,7,"1100100101101"],"1939":[219,0,"110010010101"],"1940":[208,0,"110101001010"],"1941":[127,6,"1101101001010"],"1942":[215,0,"101101101001"],"1943":[205,0,"010101101101"],"1944":[126,4,"0010101011011"],"1945":[213,0,"001001011101"],"1946":[202,0,"100100101101"],"1947":[122,2,"1100100101011"],"1948":[210,0,"101010010101"],"1949":[129,7,"1101010010101"],"1950":[217,0,"101101001010"],"1951":[206,0,"101101010101"],"1952":[127,5,"0101011010101"],"1953":[214,0,"010011011011"],"1954":[204,0,"001001011011"],"1955":[124,3,"1001001010111"],"1956":[212,0,"010100101011"],"1957":[131,8,"1010100101011"],"1958":[219,0,"011010010101"],"1959":[208,0,"011010101010"],"1960":[128,6,"1010110101010"],"1961":[215,0,"101010110101"],"1962":[205,0,"010010110110"],"1963":[125,4,"1010010101110"],"1964":[213,0,"101001010111"],"1965":[202,0,"010100100111"],"1966":[122,3,"0110100100110"],"1967":[209,0,"110110010101"],"1968":[130,7,"0110101010101"],"1969":[217,0,"010101101010"],"1970":[206,0,"100110101101"],"1971":[127,5,"0100101011101"],"1972":[215,0,"010010101110"],"1973":[203,0,"101001001110"],"1974":[123,4,"1101001001101"],"1975":[211,0,"110100100101"],"1976":[131,8,"1101010101001"],"1977":[218,0,"101101010100"],"1978":[207,0,"110101101010"],"1979":[128,6,"1001011011010"],"1980":[216,0,"100101011011"],"1981":[205,0,"010010011011"],"1982":[125,4,"1010010011011"],"1983":[213,0,"101001001011"],"1984":[202,10,"1011001001011"],"1985":[220,0,"011010100101"],"1986":[209,0,"011011010100"],"1987":[129,6,"1011010110101"],"1988":[218,0,"001010110110"],"1989":[206,0,"100101011011"],"1990":[127,5,"0100100110111"],"1991":[215,0,"010010010111"],"1992":[204,0,"011001001011"],"1993":[123,3,"0110101001010"],"1994":[210,0,"111010100101"],"1995":[131,8,"0110110101001"],"1996":[219,0,"010110101101"],"1997":[208,0,"001010110110"],"1998":[128,5,"1001001101110"],"1999":[216,0,"100100101110"],"2000":[205,0,"110010010110"],"2001":[124,4,"1110010010101"],"2002":[212,0,"110101001010"],"2003":[201,0,"110110100101"],"2004":[122,2,"0101101010101"],"2005":[209,0,"010101101100"],"2006":[129,7,"1010101011011"],"2007":[218,0,"001001011101"],"2008":[207,0,"100100101101"],"2009":[126,5,"1100100101011"],"2010":[214,0,"101010010101"],"2011":[203,0,"101101001010"],"2012":[123,3,"1011101001010"],"2013":[210,0,"101101010101"],"2014":[131,9,"0101010110101"],"2015":[219,0,"010010111010"],"2016":[208,0,"101001011011"],"2017":[128,5,"0101001010111"],"2018":[216,0,"010100101011"],"2019":[205,0,"101010010101"],"2020":[125,4,"1011010010101"],"2021":[212,0,"011010101010"],"2022":[201,0,"101011010101"],"2023":[122,2,"0101010110101"],"2024":[210,0,"010010110110"],"2025":[129,6,"1010010101110"],"2026":[217,0,"101001010111"]},"I":{"1929":4,"1930":4,"1931":5,"1932":5,"1933":4,"1934":4,"1935":5,"1936":5,"1937":4,"1938":4,"1939":5,"1940":5,"1941":4,"1942":4,"1943":5,"1944":5,"1945":4,"1946":4,"1947":5,"1948":5,"1949":4,"1950":4,"1951":5,"1952":5,"1953":4,"1954":4,"1955":4,"1956":5,"1957":4,"1958":4,"1959":4,"1960":5,"1961":4,"1962":4,"1963":4,"1964":5,"1965":4,"1966":4,"1967":4,"1968":5,"1969":4,"1970":4,"1971":4,"1972":5,"1973":4,"1974":4,"1975":4,"1976":5,"1977":4,"1978":4,"1979":4,"1980":5,"1981":4,"1982":4,"1983":4,"1984":5,"1985":4,"1986":4,"1987":4,"1988":4,"1989":4,"1990":4,"1991":4,"1992":4,"1993":4,"1994":4,"1995":4,"1996":4,"1997":4,"1998":4,"1999":4,"2000":4,"2001":4,"2002":4,"2003":4,"2004":4,"2005":4,"2006":4,"2007":4,"2008":4,"2009":4,"2010":4,"2011":4,"2012":4,"2013":4,"2014":4,"2015":4,"2016":4,"2017":4,"2018":4,"2019":4,"2020":4,"2021":3,"2022":4,"2023":4,"2024":4,"2025":3,"2026":4,"2027":4}};
+  var lunar = false;
+  function lunarToSolar(y,m,d,isLeap){
+    var row = CAL.L[y]; if(!row) return null;
+    var ny = row[0], lm = row[1], bits = row[2];
+    var seq = [];
+    for(var i=1;i<=12;i++){ seq.push([i,false]); if(i===lm) seq.push([i,true]); }
+    var off = 0;
+    for(var k=0;k<seq.length;k++){
+      var len = bits.charAt(k)==="1" ? 30 : 29;
+      if(seq[k][0]===m && seq[k][1]===isLeap){
+        if(d>len) return {err:"그 달은 "+len+"일까지 있습니다."};
+        var t = new Date(y, Math.floor(ny/100)-1, ny%100 + off + d - 1);
+        return {y:t.getFullYear(), m:t.getMonth()+1, d:t.getDate()};
+      }
+      off += len;
+    }
+    return {err: isLeap ? y+"년에는 윤"+m+"월이 없습니다." : "날짜를 다시 확인해 주세요."};
+  }
+  function ipchun(y){ return CAL.I[y] || 4; }
+
   var COLORS = {
     "청록":"#1D9E75", "적":"#D8452F", "황":"#E8A325", "백":"#FFFFFF", "흑":"#2B2B2B"
   };
@@ -128,7 +161,7 @@
   opt(ms,"","월");   for(var m=1;m<=12;m++) opt(ms,m,m+"월");
   function fillDays(){
     var keep = ds.value, yy=+ys.value||2000, mm=+ms.value||1;
-    var n = new Date(yy, mm, 0).getDate();
+    var n = lunar ? 30 : new Date(yy, mm, 0).getDate();
     ds.innerHTML=""; opt(ds,"","일");
     for(var d=1; d<=n; d++) opt(ds,d,d+"일");
     if(keep && +keep<=n) ds.value=keep;
@@ -137,6 +170,15 @@
   ys.addEventListener("change", function(){ fillDays(); clearErr(); });
   ms.addEventListener("change", function(){ fillDays(); clearErr(); });
   ds.addEventListener("change", clearErr);
+  var sBtn=document.getElementById("solarBtn"), lBtn=document.getElementById("lunarBtn"), leapRow=document.getElementById("leapRow"), leapCb=document.getElementById("leap");
+  function setMode(isL){
+    lunar=isL; sBtn.classList.toggle("on",!isL); lBtn.classList.toggle("on",isL);
+    sBtn.setAttribute("aria-pressed",!isL); lBtn.setAttribute("aria-pressed",isL);
+    leapRow.hidden=!isL; if(!isL) leapCb.checked=false; fillDays(); clearErr();
+  }
+  sBtn.addEventListener("click",function(){setMode(false);});
+  lBtn.addEventListener("click",function(){setMode(true);});
+  leapCb.addEventListener("change",clearErr);
 
   var err = document.getElementById("err");
   function clearErr(){ err.textContent=""; }
@@ -152,13 +194,22 @@
   document.getElementById("go").addEventListener("click", function(){
     if(!ys.value || !ms.value || !ds.value){ err.textContent="태어난 해, 달, 날을 모두 골라 주세요."; return; }
     var by=+ys.value, bm=+ms.value, bd=+ds.value;
-    var ty = (bm<2 || (bm===2 && bd<4)) ? by-1 : by;
+    var conv = document.getElementById("conv"); conv.hidden = true;
+    var sy=by, sm=bm, sd=bd;
+    if(lunar){
+      var r = lunarToSolar(by,bm,bd,leapCb.checked);
+      if(!r || r.err){ err.textContent = (r&&r.err) || "1930~2026년 음력 생일만 볼 수 있습니다."; return; }
+      sy=r.y; sm=r.m; sd=r.d;
+      conv.textContent = "음력 "+by+"년 "+(leapCb.checked?"윤":"")+bm+"월 "+bd+"일은 양력 "+sy+"년 "+sm+"월 "+sd+"일입니다";
+      conv.hidden = false;
+    }
+    var ty = (sm<2 || (sm===2 && sd<ipchun(sy))) ? sy-1 : sy;
     var idx = ((ty-4)%12+12)%12;
     var animal = ANIMALS[idx], el = ELEMENT_OF[idx], E = ELEMENT[el];
     var isSamjae = (idx===11 || idx===3 || idx===7);
     var soon = (idx===2 || idx===6 || idx===10);
 
-    document.getElementById("who").innerHTML = by+"년생 · <b>"+animal+"띠</b>";
+    document.getElementById("who").innerHTML = (lunar?"음력 ":"")+by+"년생 · <b>"+animal+"띠</b>";
     var badge = document.getElementById("badge"), sub = document.getElementById("badgeSub");
     var note = document.getElementById("note");
     note.hidden = true;
